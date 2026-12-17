@@ -11,6 +11,7 @@ import com.linkvault.domain.repository.CollectionRepository
 import com.linkvault.domain.repository.LinkRepository
 import com.linkvault.domain.repository.TagRepository
 import com.linkvault.domain.util.ResourceTypeDetector
+import com.linkvault.domain.util.SharedTextParser
 import com.linkvault.domain.util.UrlDisplay
 import com.linkvault.domain.util.UrlNormalizer
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,6 +39,14 @@ class AddEditLinkViewModel @Inject constructor(
     private var lastAutoTitle = ""
 
     init {
+        if (linkId == 0L) {
+            val sharedText = savedStateHandle.get<String>(ARG_SHARED_TEXT)
+            if (!sharedText.isNullOrBlank()) {
+                SharedTextParser.extractUrl(sharedText)?.let { prefilledUrl ->
+                    onUrlChange(prefilledUrl)
+                }
+            }
+        }
         if (linkId != 0L) {
             viewModelScope.launch {
                 linkRepository.getLink(linkId)?.let { link ->
@@ -207,5 +216,6 @@ class AddEditLinkViewModel @Inject constructor(
 
     companion object {
         const val ARG_LINK_ID = "linkId"
+        const val ARG_SHARED_TEXT = "sharedText"
     }
 }

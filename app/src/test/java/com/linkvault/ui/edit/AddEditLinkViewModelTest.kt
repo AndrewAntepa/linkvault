@@ -129,6 +129,21 @@ class AddEditLinkViewModelTest {
     }
 
     @Test
+    fun `shared text prefills a new link with extracted url`() = runTest(dispatcher) {
+        val links = FakeLinkRepository()
+        val handle = SavedStateHandle(
+            mapOf(AddEditLinkViewModel.ARG_SHARED_TEXT to "Worth reading: https://youtu.be/abc123."),
+        )
+        val viewModel = AddEditLinkViewModel(links, FakeCollectionRepository(), FakeTagRepository(), handle)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("https://youtu.be/abc123", state.url)
+        assertEquals("youtu.be/abc123", state.title)
+        assertEquals(com.linkvault.domain.model.ResourceType.VIDEO, state.type)
+    }
+
+    @Test
     fun `existing link is loaded for editing and delete removes it`() = runTest(dispatcher) {
         val links = FakeLinkRepository()
         val id = links.saveLink(

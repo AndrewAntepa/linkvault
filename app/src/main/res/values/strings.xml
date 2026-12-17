@@ -1,5 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LinkVault</string>
-    <string name="home_placeholder">Your saved links will appear here</string>
+
+    <!-- Common -->
+    <string name="action_add">Add</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_create">Create</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+
+    <!-- Home -->
+    <string name="home_search_placeholder">Search links, notes, tags</string>
+    <string name="home_clear_search">Clear search</string>
+    <string name="home_filter_favorites">Favorites</string>
+    <string name="home_collections_all">All collections</string>
+    <string name="home_collections_manage">Manage collections</string>
+    <string name="home_empty">No links yet.\nTap + to save your first link.</string>
+    <string name="home_empty_filtered">No links match the current search or filters.</string>
+    <string name="home_clear_filters">Clear filters</string>
+    <string name="home_add_link">Add link</string>
+    <string name="home_toggle_favorite">Toggle favorite</string>
+
+    <!-- Reading status -->
+    <string name="status_unread">Unread</string>
+    <string name="status_reading">Reading</string>
+    <string name="status_archived">Archived</string>
+
+    <!-- Resource types -->
+    <string name="type_github_repo">GitHub</string>
+    <string name="type_article">Article</string>
+    <string name="type_docs">Docs</string>
+    <string name="type_tool">Tool</string>
+    <string name="type_video">Video</string>
+    <string name="type_other">Other</string>
+
+    <!-- Collections -->
+    <string name="collections_title">Collections</string>
+    <string name="collections_empty">No collections yet.</string>
+    <string name="collections_new_hint">New collection name</string>
+    <string name="collections_delete">Delete collection</string>
+
+    <!-- Add / edit link -->
+    <string name="edit_title_new">Add link</string>
+    <string name="edit_title_edit">Edit link</string>
+    <string name="edit_url_label">URL</string>
+    <string name="edit_url_placeholder">https://example.com/article</string>
+    <string name="edit_url_error">Enter a valid http(s) URL</string>
+    <string name="edit_title_label">Title</string>
+    <string name="edit_title_placeholder">Leave empty to use the URL</string>
+    <string name="edit_section_type">Type</string>
+    <string name="edit_section_status">Status</string>
+    <string name="edit_section_collection">Collection</string>
+    <string name="edit_collection_none">None</string>
+    <string name="edit_collection_new">New collection</string>
+    <string name="edit_section_tags">Tags</string>
+    <string name="edit_tag_input_label">Add a tag</string>
+    <string name="edit_add_tag">Add tag</string>
+    <string name="edit_remove_tag">Remove tag</string>
+    <string name="edit_notes_label">Notes</string>
+    <string name="edit_notes_placeholder">Your notes about this link</string>
+    <string name="edit_favorite_label">Favorite</string>
+    <string name="edit_save">Save link</string>
+    <string name="edit_save_changes">Save changes</string>
+    <string name="edit_delete">Delete link</string>
+    <string name="edit_new_collection_title">New collection</string>
+    <string name="edit_collection_name_hint">Collection name</string>
 </resources>

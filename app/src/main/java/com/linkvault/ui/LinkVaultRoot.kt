@@ -1,42 +1,46 @@
 package com.linkvault.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.linkvault.R
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.linkvault.ui.edit.AddEditLinkRoute
+import com.linkvault.ui.edit.AddEditLinkViewModel
+import com.linkvault.ui.home.HomeRoute
 
-/**
- * Root composable of the app. For now it only renders the scaffold placeholder;
- * the real link list will replace it in the next iteration.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+object Routes {
+    const val HOME = "home"
+    const val EDIT = "edit?linkId={linkId}"
+
+    fun edit(linkId: Long = 0L): String = "edit?linkId=$linkId"
+}
+
 @Composable
 fun LinkVaultRoot() {
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(title = { Text(stringResource(R.string.app_name)) })
-        },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.home_placeholder),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = Routes.HOME,
+    ) {
+        composable(Routes.HOME) {
+            HomeRoute(
+                onAddClick = { navController.navigate(Routes.edit()) },
+                onLinkClick = { linkId -> navController.navigate(Routes.edit(linkId)) },
             )
+        }
+        composable(
+            route = Routes.EDIT,
+            arguments = listOf(
+                navArgument(AddEditLinkViewModel.ARG_LINK_ID) {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+            ),
+        ) {
+            AddEditLinkRoute(onBackClick = { navController.popBackStack() })
         }
     }
 }

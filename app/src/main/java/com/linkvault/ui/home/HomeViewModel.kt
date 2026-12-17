@@ -1,0 +1,98 @@
+package com.linkvault.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.linkvault.domain.model.LinkFilter
+import com.linkvault.domain.model.LinkItem
+import com.linkvault.domain.model.ReadingStatus
+import com.linkvault.domain.model.ResourceType
+import com.linkvault.domain.repository.CollectionRepository
+import com.linkvault.domain.repository.LinkRepository
+import com.linkvault.domain.repository.TagRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val linkRepository: LinkRepository,
+    tagRepository: TagRepository,
+    private val collectionRepository: CollectionRepository,
+) : ViewModel() {
+
+    private val filter = MutableStateFlow(LinkFilter())
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        linkRepository.observeLinks(),
+        collectionRepository.observeCollections(),
+        tagRepository.observeTags(),
+        filter,
+    ) { links, collections, tags, activeFilter ->
+        HomeUiState(
+            links = links.filter { activeFilter.matches(it) },
+            collections = collections,
+            tags = tags,
+            filter = activeFilter,
+            isLoading = false,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = HomeUiState(),
+    )
+
+    fun onQueryChange(query: String) {
+        filter.update { it.copy(query = query) }
+    }
+
+    fun onTypeToggle(type: ResourceType) {
+        filter.update { it.copy(type = if (it.type == type) null else type) }
+    }
+
+    fun onStatusToggle(status: ReadingStatus) {
+        filter.update { it.copy(status = if (it.status == status) null else status) }
+    }
+
+    fun onFavoriteFilterToggle() {
+        filter.update { it.copy(favoriteOnly = !it.favoriteOnly) }
+    }
+
+    fun onTagToggle(tagId: Long) {
+        filter.update { it.copy(tagId = if (it.tagId == tagId) null else tagId) }
+    }
+
+    fun onCollectionSelect(collectionId: Long?) {
+        filter.update {
+            it.copy(collectionId = if (collectionId == null || it.collectionId == collectionId) null else collectionId)
+        }
+    }
+
+    fun clearFilters() {
+        filter.value = LinkFilter()
+    }
+
+    fun toggleFavorite(link: LinkItem) {
+        viewModelScope.launch {
+            linkRepository.setFavorite(link.id, !link.isFavorite)
+        }
+    }
+
+    fun createCollection(name: String) {
+        viewModelScope.launch {
+            collectionRepository.createCollection(name)
+        }
+    }
+
+    fun deleteCollection(collectionId: Long) {
+        viewModelScope.launch {
+            collectionRepository.deleteCollection(collectionId)
+            filter.update { if (it.collectionId == collectionId) it.copy(collectionId = null) else it }
+        }
+    }
+}

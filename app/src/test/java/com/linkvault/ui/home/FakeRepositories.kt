@@ -1,0 +1,79 @@
+package com.linkvault.ui.home
+
+import com.linkvault.domain.model.LinkCollection
+import com.linkvault.domain.model.LinkItem
+import com.linkvault.domain.model.ReadingStatus
+import com.linkvault.domain.repository.CollectionRepository
+import com.linkvault.domain.repository.LinkRepository
+import com.linkvault.domain.repository.TagRepository
+import com.linkvault.domain.model.Tag
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+class FakeLinkRepository : LinkRepository {
+    val links = MutableStateFlow<List<LinkItem>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeLinks(): Flow<List<LinkItem>> = links
+
+    override fun observeLink(linkId: Long): Flow<LinkItem?> =
+        links.map { list -> list.firstOrNull { it.id == linkId } }
+
+    override suspend fun getLink(linkId: Long): LinkItem? =
+        links.value.firstOrNull { it.id == linkId }
+
+    override suspend fun saveLink(link: LinkItem): Long {
+        val id = if (link.id == 0L) nextId++ else link.id
+        val saved = link.copy(id = id)
+        links.value = links.value.filterNot { it.id == id } + saved
+        return id
+    }
+
+    override suspend fun deleteLink(linkId: Long) {
+        links.value = links.value.filterNot { it.id == linkId }
+    }
+
+    override suspend fun setFavorite(linkId: Long, favorite: Boolean) {
+        links.value = links.value.map { if (it.id == linkId) it.copy(isFavorite = favorite) else it }
+    }
+
+    override suspend fun setStatus(linkId: Long, status: ReadingStatus) {
+        links.value = links.value.map { if (it.id == linkId) it.copy(status = status) else it }
+    }
+
+    override suspend fun setNotes(linkId: Long, notes: String) {
+        links.value = links.value.map { if (it.id == linkId) it.copy(notes = notes) else it }
+    }
+}
+
+class FakeTagRepository : TagRepository {
+    val tags = MutableStateFlow<List<Tag>>(emptyList())
+
+    override fun observeTags(): Flow<List<Tag>> = tags
+
+    override suspend fun deleteTag(tagId: Long) {
+        tags.value = tags.value.filterNot { it.id == tagId }
+    }
+}
+
+class FakeCollectionRepository : CollectionRepository {
+    val collections = MutableStateFlow<List<LinkCollection>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeCollections(): Flow<List<LinkCollection>> = collections
+
+    override suspend fun createCollection(name: String): Long {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty() || collections.value.any { it.name.equals(trimmed, ignoreCase = true) }) {
+            return -1L
+        }
+        val created = LinkCollection(id = nextId++, name = trimmed)
+        collections.value = collections.value + created
+        return created.id
+    }
+
+    override suspend fun deleteCollection(collectionId: Long) {
+        collections.value = collections.value.filterNot { it.id == collectionId }
+    }
+}

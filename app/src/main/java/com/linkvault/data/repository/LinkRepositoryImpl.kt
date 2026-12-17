@@ -67,6 +67,7 @@ class LinkRepositoryImpl @Inject constructor(
                     pushedAt = if (urlChanged) null else old.pushedAt,
                     latestRelease = if (urlChanged) null else old.latestRelease,
                     readmeMarkdown = if (urlChanged) null else old.readmeMarkdown,
+                    summary = if (urlChanged) null else old.summary,
                     metadataUpdatedAt = if (urlChanged) null else old.metadataUpdatedAt,
                     hasUpdates = if (urlChanged) false else old.hasUpdates,
                 ),
@@ -134,6 +135,7 @@ class LinkRepositoryImpl @Inject constructor(
             pushedAt = metadata.pushedAt ?: current.pushedAt,
             latestRelease = metadata.latestRelease ?: current.latestRelease,
             readmeMarkdown = metadata.readmeMarkdown ?: current.readmeMarkdown,
+            summary = metadata.summary ?: current.summary,
             metadataUpdatedAt = now,
             updatedAt = now,
         )

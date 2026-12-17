@@ -18,6 +18,7 @@ class LinkFilterTest {
         domain = "github.com",
         collectionId = 5L,
         tags = listOf(kotlinTag),
+        summary = "HTTP-клиент для Android",
     )
 
     @Test
@@ -33,6 +34,7 @@ class LinkFilterTest {
         assertTrue(LinkFilter(query = "android").matches(link))
         assertTrue(LinkFilter(query = "KOT").matches(link))
         assertTrue(LinkFilter(query = "github.com").matches(link))
+        assertTrue(LinkFilter(query = "клиент").matches(link))
         assertFalse(LinkFilter(query = "retrofit").matches(link))
         assertTrue(LinkFilter(query = "  okhttp  ").isActive)
     }

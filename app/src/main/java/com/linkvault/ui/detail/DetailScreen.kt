@@ -170,10 +170,11 @@ fun DetailScreen(
                     onStatusSelect = onStatusSelect,
                 )
 
-                if (!link.description.isNullOrBlank()) {
+                val description = link.summary?.takeIf { it.isNotBlank() } ?: link.description
+                if (!description.isNullOrBlank()) {
                     SectionCard(title = stringResource(R.string.detail_section_description)) {
                         Text(
-                            text = link.description,
+                            text = description,
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }

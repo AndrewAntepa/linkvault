@@ -24,6 +24,7 @@ object DatabaseModule {
             .addMigrations(
                 LinkVaultDatabase.MIGRATION_1_2,
                 LinkVaultDatabase.MIGRATION_2_3,
+                LinkVaultDatabase.MIGRATION_3_4,
             )
             .build()
 

@@ -2,7 +2,9 @@ package com.linkvault.di
 
 import com.linkvault.data.remote.GitHubApi
 import com.linkvault.data.remote.GitHubApiClient
+import com.linkvault.data.summary.MyMemoryTextTranslator
 import com.linkvault.domain.repository.SettingsRepository
+import com.linkvault.domain.summary.TextTranslator
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,4 +33,9 @@ object NetworkModule {
         httpClient: OkHttpClient,
         settingsRepository: SettingsRepository,
     ): GitHubApi = GitHubApiClient(httpClient, settingsRepository)
+
+    @Provides
+    @Singleton
+    fun provideTextTranslator(httpClient: OkHttpClient): TextTranslator =
+        MyMemoryTextTranslator(httpClient)
 }

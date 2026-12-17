@@ -77,6 +77,7 @@ interface LinkDao {
             pushedAt = :pushedAt,
             latestRelease = :latestRelease,
             readmeMarkdown = :readmeMarkdown,
+            summary = :summary,
             metadataUpdatedAt = :metadataUpdatedAt,
             updatedAt = :updatedAt
         WHERE id = :id
@@ -95,6 +96,7 @@ interface LinkDao {
         pushedAt: String?,
         latestRelease: String?,
         readmeMarkdown: String?,
+        summary: String?,
         metadataUpdatedAt: Long,
         updatedAt: Long,
     )

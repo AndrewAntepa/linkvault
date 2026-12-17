@@ -32,6 +32,7 @@ data class LinkFilter(
             link.domain,
             link.notes,
             link.description.orEmpty(),
+            link.summary.orEmpty(),
             link.language.orEmpty(),
             link.readmeMarkdown.orEmpty(),
         ) + link.tags.asSequence().map { it.name }

@@ -49,7 +49,9 @@ class GitHubUpdateChecker @Inject constructor(
                     link.id,
                     LinkMetadata(
                         title = repository.fullName?.takeIf { it.isNotBlank() } ?: link.title,
-                        description = repository.description?.trim()?.takeIf { it.isNotEmpty() },
+                        description = repository.description
+                            ?.trim()
+                            ?.takeIf { it.isNotEmpty() && link.description.isNullOrBlank() },
                         domain = "github.com",
                         repoOwner = repository.owner?.takeIf { it.isNotBlank() } ?: repoRef.owner,
                         repoName = repository.name?.takeIf { it.isNotBlank() } ?: repoRef.name,

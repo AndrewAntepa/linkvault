@@ -33,6 +33,7 @@ class BackupCodecTest {
             pushedAt = "2026-01-02T03:04:05Z",
             latestRelease = "v4.12.0",
             readmeMarkdown = "# OkHttp\n\n```kotlin\nval x = 1\n```",
+            summary = "HTTP-клиент для Android и JVM",
             metadataUpdatedAt = 300L,
             hasUpdates = true,
         ),
@@ -53,6 +54,7 @@ class BackupCodecTest {
         assertEquals(listOf("http", "kotlin"), dto.tags)
         assertEquals(listOf("android", "http", "kotlin"), dto.topics)
         assertEquals("v4.12.0", dto.latestRelease)
+        assertEquals("HTTP-клиент для Android и JVM", dto.summary)
         assertEquals(300L, dto.metadataUpdatedAt)
         assertTrue(dto.hasUpdates)
     }
@@ -82,6 +84,7 @@ class BackupCodecTest {
         assertEquals(42L, entity.collectionId)
         assertEquals("""["android","http","kotlin"]""", entity.topics)
         assertEquals(dto.readmeMarkdown, entity.readmeMarkdown)
+        assertEquals("HTTP-клиент для Android и JVM", entity.summary)
         assertTrue(entity.hasUpdates)
     }
 
@@ -95,6 +98,7 @@ class BackupCodecTest {
         assertEquals("https://example.com", decoded.links.single().url)
         assertEquals("UNREAD", decoded.links.single().status)
         assertNull(decoded.links.single().description)
+        assertNull(decoded.links.single().summary)
         assertTrue(decoded.collections.isEmpty())
     }
 

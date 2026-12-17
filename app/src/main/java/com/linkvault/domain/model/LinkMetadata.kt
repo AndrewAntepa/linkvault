@@ -18,4 +18,5 @@ data class LinkMetadata(
     val pushedAt: String? = null,
     val latestRelease: String? = null,
     val readmeMarkdown: String? = null,
+    val summary: String? = null,
 )

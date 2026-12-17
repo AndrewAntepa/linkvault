@@ -63,6 +63,7 @@ class FakeLinkRepository : LinkRepository {
                     pushedAt = metadata.pushedAt ?: link.pushedAt,
                     latestRelease = metadata.latestRelease ?: link.latestRelease,
                     readmeMarkdown = metadata.readmeMarkdown ?: link.readmeMarkdown,
+                    summary = metadata.summary ?: link.summary,
                 )
             }
         }

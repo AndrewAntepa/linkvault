@@ -52,6 +52,7 @@ internal object BackupCodec {
         pushedAt = row.link.pushedAt,
         latestRelease = row.link.latestRelease,
         readmeMarkdown = row.link.readmeMarkdown,
+        summary = row.link.summary,
         metadataUpdatedAt = row.link.metadataUpdatedAt,
         hasUpdates = row.link.hasUpdates,
     )
@@ -78,6 +79,7 @@ internal object BackupCodec {
         pushedAt = dto.pushedAt,
         latestRelease = dto.latestRelease,
         readmeMarkdown = dto.readmeMarkdown,
+        summary = dto.summary,
         metadataUpdatedAt = dto.metadataUpdatedAt,
         hasUpdates = dto.hasUpdates,
     )

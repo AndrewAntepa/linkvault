@@ -9,6 +9,7 @@ import com.linkvault.data.repository.CollectionRepositoryImpl
 import com.linkvault.data.repository.LinkRepositoryImpl
 import com.linkvault.data.repository.TagRepositoryImpl
 import com.linkvault.data.settings.SettingsRepositoryImpl
+import com.linkvault.data.summary.ReadmeSummarizerImpl
 import com.linkvault.data.tracker.GitHubUpdateChecker
 import com.linkvault.data.tracker.WorkManagerUpdateScheduler
 import com.linkvault.domain.backup.BackupFileStore
@@ -20,6 +21,7 @@ import com.linkvault.domain.repository.CollectionRepository
 import com.linkvault.domain.repository.LinkRepository
 import com.linkvault.domain.repository.SettingsRepository
 import com.linkvault.domain.repository.TagRepository
+import com.linkvault.domain.summary.ReadmeSummarizer
 import com.linkvault.domain.tracker.LinkUpdateChecker
 import com.linkvault.domain.tracker.UpdateCheckScheduler
 import dagger.Binds
@@ -75,4 +77,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupFileStore(impl: AndroidBackupFileStore): BackupFileStore
+
+    @Binds
+    @Singleton
+    abstract fun bindReadmeSummarizer(impl: ReadmeSummarizerImpl): ReadmeSummarizer
 }

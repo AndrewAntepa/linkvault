@@ -51,6 +51,7 @@ class GitHubUpdateCheckerTest {
         pushedAt: String? = "2026-01-01T00:00:00Z",
         metadataUpdatedAt: Long? = 1000L,
         stars: Int = 10,
+        summary: String? = null,
     ) = LinkItem(
         id = id,
         url = "https://github.com/square/okhttp",
@@ -61,6 +62,7 @@ class GitHubUpdateCheckerTest {
         pushedAt = pushedAt,
         metadataUpdatedAt = metadataUpdatedAt,
         stars = stars,
+        summary = summary,
     )
 
     @Test
@@ -131,6 +133,23 @@ class GitHubUpdateCheckerTest {
         assertFalse(saved.hasUpdates)
         assertEquals(42, saved.stars)
         assertEquals("v1.0.0", saved.latestRelease)
+    }
+
+    @Test
+    fun `keeps cached russian summary and description after check`() = runTest {
+        val links = FakeLinkRepository()
+        val id = links.saveLink(repoLink(summary = "HTTP-клиент для Android"))
+        val api = FakeGitHubApi().apply {
+            repositories["square/okhttp"] = repository("2026-01-01T00:00:00Z")
+            releases["square/okhttp"] = "v1.0.0"
+        }
+
+        val result = GitHubUpdateChecker(links, api).checkForUpdates()
+
+        assertEquals(0, result.updatesFound)
+        val saved = links.links.value.single { it.id == id }
+        assertEquals("HTTP-клиент для Android", saved.summary)
+        assertEquals("HTTP client", saved.description)
     }
 
     @Test

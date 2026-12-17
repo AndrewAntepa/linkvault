@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkVault</string>
+    <string name="home_placeholder">Your saved links will appear here</string>
+</resources>

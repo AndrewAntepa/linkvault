@@ -75,7 +75,10 @@ class HomeViewModelTest {
         val collectionRepository = FakeCollectionRepository().apply {
             collections.value = listOf(LinkCollection(id = 10L, name = "Read Later"))
         }
-        val viewModel = HomeViewModel(linkRepository, tagRepository, collectionRepository)
+        val updateChecker = FakeLinkUpdateChecker(
+            com.linkvault.domain.tracker.UpdateCheckResult(checked = 1, updatesFound = 1),
+        )
+        val viewModel = HomeViewModel(linkRepository, tagRepository, collectionRepository, updateChecker)
     }
 
     @Test
@@ -176,5 +179,20 @@ class HomeViewModelTest {
         assertEquals(null, viewModel.uiState.value.filter.collectionId)
         assertEquals(emptyList<LinkCollection>(), viewModel.uiState.value.collections)
         assertEquals(listOf(1L, 2L), viewModel.uiState.value.links.map { it.id })
+    }
+
+    @Test
+    fun `manual update check stores result and toggles progress`() = runTest(dispatcher) {
+        val fixture = TestFixture()
+        fixture.start(backgroundScope, testScheduler)
+        advanceUntilIdle()
+
+        fixture.viewModel.checkForUpdates()
+        advanceUntilIdle()
+
+        val state = fixture.viewModel.uiState.value
+        assertFalse(state.isCheckingUpdates)
+        assertEquals(1, state.lastCheckResult?.updatesFound)
+        assertEquals(1, state.lastCheckResult?.checked)
     }
 }

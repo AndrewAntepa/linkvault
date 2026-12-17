@@ -2,13 +2,17 @@ package com.linkvault.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.linkvault.domain.model.LinkCollection
 import com.linkvault.domain.model.LinkFilter
 import com.linkvault.domain.model.LinkItem
 import com.linkvault.domain.model.ReadingStatus
 import com.linkvault.domain.model.ResourceType
+import com.linkvault.domain.model.Tag
 import com.linkvault.domain.repository.CollectionRepository
 import com.linkvault.domain.repository.LinkRepository
 import com.linkvault.domain.repository.TagRepository
+import com.linkvault.domain.tracker.LinkUpdateChecker
+import com.linkvault.domain.tracker.UpdateCheckResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,22 +28,35 @@ class HomeViewModel @Inject constructor(
     private val linkRepository: LinkRepository,
     tagRepository: TagRepository,
     private val collectionRepository: CollectionRepository,
+    private val updateChecker: LinkUpdateChecker,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(LinkFilter())
+    private val checkingUpdates = MutableStateFlow(false)
+    private val lastCheckResult = MutableStateFlow<UpdateCheckResult?>(null)
 
-    val uiState: StateFlow<HomeUiState> = combine(
+    private val baseData = combine(
         linkRepository.observeLinks(),
         collectionRepository.observeCollections(),
         tagRepository.observeTags(),
         filter,
     ) { links, collections, tags, activeFilter ->
+        HomeData(links, collections, tags, activeFilter)
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        baseData,
+        checkingUpdates,
+        lastCheckResult,
+    ) { data, isChecking, result ->
         HomeUiState(
-            links = links.filter { activeFilter.matches(it) },
-            collections = collections,
-            tags = tags,
-            filter = activeFilter,
+            links = data.links.filter { data.filter.matches(it) },
+            collections = data.collections,
+            tags = data.tags,
+            filter = data.filter,
             isLoading = false,
+            isCheckingUpdates = isChecking,
+            lastCheckResult = result,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -95,4 +112,21 @@ class HomeViewModel @Inject constructor(
             filter.update { if (it.collectionId == collectionId) it.copy(collectionId = null) else it }
         }
     }
+
+    fun checkForUpdates() {
+        if (checkingUpdates.value) return
+        viewModelScope.launch {
+            checkingUpdates.value = true
+            lastCheckResult.value = null
+            lastCheckResult.value = updateChecker.checkForUpdates()
+            checkingUpdates.value = false
+        }
+    }
+
+    private data class HomeData(
+        val links: List<LinkItem>,
+        val collections: List<LinkCollection>,
+        val tags: List<Tag>,
+        val filter: LinkFilter,
+    )
 }

@@ -44,6 +44,9 @@ interface LinkDao {
     @Query("UPDATE links SET notes = :notes, updatedAt = :updatedAt WHERE id = :id")
     suspend fun setNotes(id: Long, notes: String, updatedAt: Long)
 
+    @Query("UPDATE links SET hasUpdates = :hasUpdates WHERE id = :id")
+    suspend fun setHasUpdates(id: Long, hasUpdates: Boolean)
+
     @Query("DELETE FROM link_tags WHERE linkId = :linkId")
     suspend fun clearTags(linkId: Long)
 

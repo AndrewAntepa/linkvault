@@ -67,6 +67,12 @@ class FakeLinkRepository : LinkRepository {
             }
         }
     }
+
+    override suspend fun setHasUpdates(linkId: Long, hasUpdates: Boolean) {
+        links.value = links.value.map {
+            if (it.id == linkId) it.copy(hasUpdates = hasUpdates) else it
+        }
+    }
 }
 
 class FakeLinkEnrichmentScheduler : com.linkvault.domain.enrichment.LinkEnrichmentScheduler {
@@ -74,6 +80,18 @@ class FakeLinkEnrichmentScheduler : com.linkvault.domain.enrichment.LinkEnrichme
 
     override fun schedule(linkId: Long) {
         scheduled += linkId
+    }
+}
+
+class FakeLinkUpdateChecker(
+    private val result: com.linkvault.domain.tracker.UpdateCheckResult =
+        com.linkvault.domain.tracker.UpdateCheckResult(),
+) : com.linkvault.domain.tracker.LinkUpdateChecker {
+    var calls = 0
+
+    override suspend fun checkForUpdates(): com.linkvault.domain.tracker.UpdateCheckResult {
+        calls++
+        return result
     }
 }
 

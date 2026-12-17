@@ -1,6 +1,7 @@
 package com.linkvault.data.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -24,13 +25,24 @@ class SettingsRepositoryImpl @Inject constructor(
         preferences[GITHUB_TOKEN_KEY].orEmpty()
     }
 
+    override val notificationsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[NOTIFICATIONS_ENABLED_KEY] ?: true
+    }
+
     override suspend fun setGithubToken(token: String) {
         dataStore.edit { preferences ->
             preferences[GITHUB_TOKEN_KEY] = token.trim()
         }
     }
 
+    override suspend fun setNotificationsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[NOTIFICATIONS_ENABLED_KEY] = enabled
+        }
+    }
+
     private companion object {
         val GITHUB_TOKEN_KEY = stringPreferencesKey("github_token")
+        val NOTIFICATIONS_ENABLED_KEY = booleanPreferencesKey("notifications_enabled")
     }
 }

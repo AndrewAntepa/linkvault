@@ -22,7 +22,13 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val token = settingsRepository.githubToken.first()
-            _uiState.value = SettingsUiState(token = token, isLoading = false, saved = false)
+            val notificationsEnabled = settingsRepository.notificationsEnabled.first()
+            _uiState.value = SettingsUiState(
+                token = token,
+                notificationsEnabled = notificationsEnabled,
+                isLoading = false,
+                saved = false,
+            )
         }
     }
 
@@ -35,6 +41,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setGithubToken(token)
             _uiState.value = _uiState.value.copy(token = token.trim(), saved = true)
+        }
+    }
+
+    fun onNotificationsEnabledChange(enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(notificationsEnabled = enabled)
+        viewModelScope.launch {
+            settingsRepository.setNotificationsEnabled(enabled)
         }
     }
 }

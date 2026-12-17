@@ -45,6 +45,7 @@ fun LinkItem.toEntity(): LinkEntity = LinkEntity(
     latestRelease = latestRelease,
     readmeMarkdown = readmeMarkdown,
     metadataUpdatedAt = metadataUpdatedAt,
+    hasUpdates = hasUpdates,
 )
 
 fun LinkWithTags.toDomain(): LinkItem = LinkItem(
@@ -71,6 +72,7 @@ fun LinkWithTags.toDomain(): LinkItem = LinkItem(
     latestRelease = link.latestRelease,
     readmeMarkdown = link.readmeMarkdown,
     metadataUpdatedAt = link.metadataUpdatedAt,
+    hasUpdates = link.hasUpdates,
 )
 
 fun TagEntity.toDomain(): Tag = Tag(id = id, name = name)

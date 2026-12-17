@@ -69,4 +69,18 @@ class SettingsViewModelTest {
         viewModel.onTokenChange("ghp_changed")
         assertFalse(viewModel.uiState.value.saved)
     }
+
+    @Test
+    fun `loads and persists notifications preference`() = runTest(dispatcher) {
+        val repository = FakeSettingsRepository(initialNotificationsEnabled = false)
+        val viewModel = SettingsViewModel(repository)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.notificationsEnabled)
+
+        viewModel.onNotificationsEnabledChange(true)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.notificationsEnabled)
+        assertTrue(repository.notificationsEnabledState.value)
+    }
 }

@@ -133,6 +133,22 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun `markUpdatesSeen clears the update badge`() = runTest(dispatcher) {
+        val links = FakeLinkRepository().apply {
+            this.links.value = listOf(savedLink(1L).copy(hasUpdates = true))
+        }
+        val viewModel = createViewModel(links, FakeCollectionRepository(), 1L)
+        backgroundScope.collectUiState(viewModel, testScheduler)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.link?.hasUpdates == true)
+
+        viewModel.markUpdatesSeen()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.link?.hasUpdates == true)
+    }
+
+    @Test
     fun `refresh enriches link and resets refreshing flag`() = runTest(dispatcher) {
         val links = FakeLinkRepository().apply { this.links.value = listOf(savedLink(1L)) }
         val viewModel = createViewModel(links, FakeCollectionRepository(), 1L)

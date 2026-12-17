@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -83,6 +85,7 @@ fun HomeRoute(
         onAddClick = onAddClick,
         onLinkClick = onLinkClick,
         onSettingsClick = onSettingsClick,
+        onCheckUpdates = viewModel::checkForUpdates,
     )
 }
 
@@ -103,6 +106,7 @@ fun HomeScreen(
     onAddClick: () -> Unit,
     onLinkClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
+    onCheckUpdates: () -> Unit,
 ) {
     var showCollectionsDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -111,6 +115,19 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton(onClick = onCheckUpdates, enabled = !uiState.isCheckingUpdates) {
+                        if (uiState.isCheckingUpdates) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.home_check_updates),
+                            )
+                        }
+                    }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Default.Settings,
@@ -161,6 +178,28 @@ fun HomeScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
             )
+
+            uiState.lastCheckResult?.let { result ->
+                val message = when {
+                    result.updatesFound > 0 -> stringResource(R.string.home_updates_found, result.updatesFound)
+                    result.failed > 0 -> stringResource(R.string.home_updates_failed)
+                    else -> stringResource(R.string.home_updates_none)
+                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
 
             FilterSection(
                 uiState = uiState,
@@ -381,6 +420,9 @@ private fun LinkCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetaPill(text = stringResource(link.status.labelRes()))
                 MetaPill(text = stringResource(link.type.labelRes()))
+                if (link.hasUpdates) {
+                    MetaPill(text = stringResource(R.string.home_updates_badge), highlighted = true)
+                }
             }
 
             if (link.notes.isNotBlank()) {
@@ -409,10 +451,18 @@ private fun LinkCard(
 }
 
 @Composable
-private fun MetaPill(text: String) {
+private fun MetaPill(text: String, highlighted: Boolean = false) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (highlighted) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = if (highlighted) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
         shape = RoundedCornerShape(6.dp),
     ) {
         Text(

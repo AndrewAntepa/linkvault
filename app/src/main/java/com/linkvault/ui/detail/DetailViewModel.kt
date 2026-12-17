@@ -67,6 +67,14 @@ class DetailViewModel @Inject constructor(
         }
     }
 
+    fun markUpdatesSeen() {
+        val link = uiState.value.link ?: return
+        if (!link.hasUpdates) return
+        viewModelScope.launch {
+            linkRepository.setHasUpdates(link.id, false)
+        }
+    }
+
     companion object {
         const val ARG_LINK_ID = "linkId"
     }

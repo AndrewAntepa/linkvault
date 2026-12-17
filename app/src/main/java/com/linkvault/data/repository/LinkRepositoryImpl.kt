@@ -68,6 +68,7 @@ class LinkRepositoryImpl @Inject constructor(
                     latestRelease = if (urlChanged) null else old.latestRelease,
                     readmeMarkdown = if (urlChanged) null else old.readmeMarkdown,
                     metadataUpdatedAt = if (urlChanged) null else old.metadataUpdatedAt,
+                    hasUpdates = if (urlChanged) false else old.hasUpdates,
                 ),
             )
             old.id
@@ -99,6 +100,10 @@ class LinkRepositoryImpl @Inject constructor(
 
     override suspend fun setNotes(linkId: Long, notes: String) {
         linkDao.setNotes(linkId, notes, System.currentTimeMillis())
+    }
+
+    override suspend fun setHasUpdates(linkId: Long, hasUpdates: Boolean) {
+        linkDao.setHasUpdates(linkId, hasUpdates)
     }
 
     override suspend fun applyMetadata(linkId: Long, metadata: LinkMetadata) {

@@ -24,4 +24,5 @@ data class LinkItem(
     val latestRelease: String? = null,
     val readmeMarkdown: String? = null,
     val metadataUpdatedAt: Long? = null,
+    val hasUpdates: Boolean = false,
 )

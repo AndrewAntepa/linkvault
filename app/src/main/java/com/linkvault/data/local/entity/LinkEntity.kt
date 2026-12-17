@@ -41,4 +41,5 @@ data class LinkEntity(
     val latestRelease: String? = null,
     val readmeMarkdown: String? = null,
     val metadataUpdatedAt: Long? = null,
+    @ColumnInfo(defaultValue = "0") val hasUpdates: Boolean = false,
 )

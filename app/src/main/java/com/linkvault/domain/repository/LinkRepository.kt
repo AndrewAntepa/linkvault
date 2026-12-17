@@ -32,4 +32,7 @@ interface LinkRepository {
 
     /** Merges fetched metadata into an existing link without overwriting user edits. */
     suspend fun applyMetadata(linkId: Long, metadata: LinkMetadata)
+
+    /** Marks whether a tracked repository has unseen updates (release or push). */
+    suspend fun setHasUpdates(linkId: Long, hasUpdates: Boolean)
 }

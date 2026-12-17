@@ -21,7 +21,10 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): LinkVaultDatabase =
         Room.databaseBuilder(context, LinkVaultDatabase::class.java, "linkvault.db")
-            .addMigrations(LinkVaultDatabase.MIGRATION_1_2)
+            .addMigrations(
+                LinkVaultDatabase.MIGRATION_1_2,
+                LinkVaultDatabase.MIGRATION_2_3,
+            )
             .build()
 
     @Provides

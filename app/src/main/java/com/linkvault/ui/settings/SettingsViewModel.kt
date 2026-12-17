@@ -2,9 +2,12 @@ package com.linkvault.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.linkvault.domain.backup.BackupFileStore
+import com.linkvault.domain.repository.BackupRepository
 import com.linkvault.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +17,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    private val backupRepository: BackupRepository,
+    private val backupFileStore: BackupFileStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -48,6 +53,44 @@ class SettingsViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(notificationsEnabled = enabled)
         viewModelScope.launch {
             settingsRepository.setNotificationsEnabled(enabled)
+        }
+    }
+
+    fun exportBackup(location: String) {
+        if (_uiState.value.isBackupBusy) return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isBackupBusy = true, backupMessage = null)
+            val message = try {
+                val export = backupRepository.exportBackup()
+                backupFileStore.write(location, export.json)
+                BackupMessage.Exported(export.linkCount)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                BackupMessage.ExportFailed
+            }
+            _uiState.value = _uiState.value.copy(isBackupBusy = false, backupMessage = message)
+        }
+    }
+
+    fun importBackup(location: String) {
+        if (_uiState.value.isBackupBusy) return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isBackupBusy = true, backupMessage = null)
+            val message = try {
+                val json = backupFileStore.read(location)
+                val result = backupRepository.importBackup(json)
+                BackupMessage.Imported(
+                    links = result.links,
+                    collections = result.collections,
+                    tags = result.tags,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                BackupMessage.ImportFailed
+            }
+            _uiState.value = _uiState.value.copy(isBackupBusy = false, backupMessage = message)
         }
     }
 }

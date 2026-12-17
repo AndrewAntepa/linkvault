@@ -9,6 +9,7 @@
     <string name="action_create">Create</string>
     <string name="action_delete">Delete</string>
     <string name="action_back">Back</string>
+    <string name="action_continue">Continue</string>
 
     <!-- Home -->
     <string name="home_search_placeholder">Search links, notes, tags</string>
@@ -82,6 +83,17 @@
     <string name="settings_saved">Token saved</string>
     <string name="settings_notifications_label">Notify about repository updates</string>
     <string name="settings_notifications_help">Local notification when background checks find new releases or pushes.</string>
+    <string name="settings_backup_section">Backup</string>
+    <string name="settings_backup_help">Export all links, tags and collections to a JSON file, or restore a backup. Importing replaces current data.</string>
+    <string name="settings_export">Export JSON</string>
+    <string name="settings_import">Import JSON</string>
+    <string name="settings_import_confirm_title">Replace current data?</string>
+    <string name="settings_import_confirm_text">Importing a backup replaces all current links, tags and collections. This cannot be undone.</string>
+    <string name="settings_backup_busy">Working…</string>
+    <string name="backup_exported">Exported %1$d links</string>
+    <string name="backup_imported">Imported %1$d links, %2$d collections, %3$d tags</string>
+    <string name="backup_export_failed">Could not export backup</string>
+    <string name="backup_import_failed">Could not import backup file</string>
 
     <!-- Notifications -->
     <string name="notification_channel_name">Repository updates</string>

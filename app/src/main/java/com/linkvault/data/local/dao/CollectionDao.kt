@@ -21,4 +21,10 @@ interface CollectionDao {
 
     @Query("DELETE FROM collections WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("SELECT * FROM collections ORDER BY id ASC")
+    suspend fun getAll(): List<CollectionEntity>
+
+    @Query("DELETE FROM collections")
+    suspend fun deleteAll()
 }

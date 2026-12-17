@@ -26,6 +26,16 @@ interface LinkDao {
     @Query("SELECT * FROM links WHERE id = :id")
     suspend fun getById(id: Long): LinkWithTags?
 
+    @Transaction
+    @Query("SELECT * FROM links ORDER BY id ASC")
+    suspend fun getAll(): List<LinkWithTags>
+
+    @Query("DELETE FROM links")
+    suspend fun deleteAll()
+
+    @Query("DELETE FROM link_tags")
+    suspend fun deleteAllTagRefs()
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(link: LinkEntity): Long
 

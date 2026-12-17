@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +64,7 @@ import com.linkvault.ui.labelRes
 fun HomeRoute(
     onAddClick: () -> Unit,
     onLinkClick: (Long) -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +82,7 @@ fun HomeRoute(
         onDeleteCollection = viewModel::deleteCollection,
         onAddClick = onAddClick,
         onLinkClick = onLinkClick,
+        onSettingsClick = onSettingsClick,
     )
 }
 
@@ -99,6 +102,7 @@ fun HomeScreen(
     onDeleteCollection: (Long) -> Unit,
     onAddClick: () -> Unit,
     onLinkClick: (Long) -> Unit,
+    onSettingsClick: () -> Unit,
 ) {
     var showCollectionsDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -107,6 +111,12 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.home_open_settings),
+                        )
+                    }
                     IconButton(onClick = { showCollectionsDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.List,

@@ -45,6 +45,36 @@ class FakeLinkRepository : LinkRepository {
     override suspend fun setNotes(linkId: Long, notes: String) {
         links.value = links.value.map { if (it.id == linkId) it.copy(notes = notes) else it }
     }
+
+    override suspend fun applyMetadata(linkId: Long, metadata: com.linkvault.domain.model.LinkMetadata) {
+        links.value = links.value.map { link ->
+            if (link.id != linkId) {
+                link
+            } else {
+                link.copy(
+                    title = metadata.title?.takeIf { it.isNotBlank() } ?: link.title,
+                    description = metadata.description ?: link.description,
+                    faviconUrl = metadata.faviconUrl ?: link.faviconUrl,
+                    repoOwner = metadata.repoOwner ?: link.repoOwner,
+                    repoName = metadata.repoName ?: link.repoName,
+                    stars = metadata.stars ?: link.stars,
+                    language = metadata.language ?: link.language,
+                    topics = metadata.topics.ifEmpty { link.topics },
+                    pushedAt = metadata.pushedAt ?: link.pushedAt,
+                    latestRelease = metadata.latestRelease ?: link.latestRelease,
+                    readmeMarkdown = metadata.readmeMarkdown ?: link.readmeMarkdown,
+                )
+            }
+        }
+    }
+}
+
+class FakeLinkEnrichmentScheduler : com.linkvault.domain.enrichment.LinkEnrichmentScheduler {
+    val scheduled = mutableListOf<Long>()
+
+    override fun schedule(linkId: Long) {
+        scheduled += linkId
+    }
 }
 
 class FakeTagRepository : TagRepository {

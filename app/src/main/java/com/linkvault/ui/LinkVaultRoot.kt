@@ -8,14 +8,21 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.linkvault.ui.detail.DetailRoute
+import com.linkvault.ui.detail.DetailViewModel
 import com.linkvault.ui.edit.AddEditLinkRoute
 import com.linkvault.ui.edit.AddEditLinkViewModel
 import com.linkvault.ui.home.HomeRoute
+import com.linkvault.ui.settings.SettingsRoute
 
 object Routes {
     const val HOME = "home"
+    const val DETAIL = "detail/{${DetailViewModel.ARG_LINK_ID}}"
     const val EDIT = "edit?linkId={linkId}&sharedText={sharedText}"
+    const val SETTINGS = "settings"
     const val ARG_SHARED_TEXT = "sharedText"
+
+    fun detail(linkId: Long): String = "detail/$linkId"
 
     fun edit(linkId: Long = 0L, sharedText: String? = null): String = if (sharedText == null) {
         "edit?linkId=$linkId"
@@ -45,7 +52,19 @@ fun LinkVaultRoot(
         composable(Routes.HOME) {
             HomeRoute(
                 onAddClick = { navController.navigate(Routes.edit()) },
-                onLinkClick = { linkId -> navController.navigate(Routes.edit(linkId)) },
+                onLinkClick = { linkId -> navController.navigate(Routes.detail(linkId)) },
+                onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+            )
+        }
+        composable(
+            route = Routes.DETAIL,
+            arguments = listOf(
+                navArgument(DetailViewModel.ARG_LINK_ID) { type = NavType.LongType },
+            ),
+        ) {
+            DetailRoute(
+                onBackClick = { navController.popBackStack() },
+                onEditClick = { linkId -> navController.navigate(Routes.edit(linkId)) },
             )
         }
         composable(
@@ -63,6 +82,9 @@ fun LinkVaultRoot(
             ),
         ) {
             AddEditLinkRoute(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS) {
+            SettingsRoute(onBackClick = { navController.popBackStack() })
         }
     }
 }

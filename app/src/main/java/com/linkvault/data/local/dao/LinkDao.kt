@@ -49,4 +49,40 @@ interface LinkDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTagRefs(refs: List<LinkTagCrossRef>)
+
+    @Query(
+        """
+        UPDATE links SET
+            title = :title,
+            description = :description,
+            faviconUrl = :faviconUrl,
+            repoOwner = :repoOwner,
+            repoName = :repoName,
+            stars = :stars,
+            language = :language,
+            topics = :topics,
+            pushedAt = :pushedAt,
+            latestRelease = :latestRelease,
+            readmeMarkdown = :readmeMarkdown,
+            metadataUpdatedAt = :metadataUpdatedAt,
+            updatedAt = :updatedAt
+        WHERE id = :id
+        """,
+    )
+    suspend fun applyMetadata(
+        id: Long,
+        title: String,
+        description: String?,
+        faviconUrl: String?,
+        repoOwner: String?,
+        repoName: String?,
+        stars: Int?,
+        language: String?,
+        topics: String,
+        pushedAt: String?,
+        latestRelease: String?,
+        readmeMarkdown: String?,
+        metadataUpdatedAt: Long,
+        updatedAt: Long,
+    )
 }

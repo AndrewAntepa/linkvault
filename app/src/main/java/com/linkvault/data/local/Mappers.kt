@@ -7,6 +7,20 @@ import com.linkvault.domain.model.LinkItem
 import com.linkvault.domain.model.ReadingStatus
 import com.linkvault.domain.model.ResourceType
 import com.linkvault.domain.model.Tag
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+
+private val topicsJson = Json { ignoreUnknownKeys = true }
+private val topicsSerializer = ListSerializer(String.serializer())
+
+fun encodeTopics(topics: List<String>): String =
+    if (topics.isEmpty()) "" else topicsJson.encodeToString(topicsSerializer, topics)
+
+fun decodeTopics(raw: String): List<String> =
+    if (raw.isBlank()) emptyList() else runCatching {
+        topicsJson.decodeFromString(topicsSerializer, raw)
+    }.getOrDefault(emptyList())
 
 fun LinkItem.toEntity(): LinkEntity = LinkEntity(
     id = id,
@@ -20,6 +34,17 @@ fun LinkItem.toEntity(): LinkEntity = LinkEntity(
     collectionId = collectionId,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    description = description,
+    faviconUrl = faviconUrl,
+    repoOwner = repoOwner,
+    repoName = repoName,
+    stars = stars,
+    language = language,
+    topics = encodeTopics(topics),
+    pushedAt = pushedAt,
+    latestRelease = latestRelease,
+    readmeMarkdown = readmeMarkdown,
+    metadataUpdatedAt = metadataUpdatedAt,
 )
 
 fun LinkWithTags.toDomain(): LinkItem = LinkItem(
@@ -35,6 +60,17 @@ fun LinkWithTags.toDomain(): LinkItem = LinkItem(
     tags = tags.sortedBy { it.name.lowercase() }.map { it.toDomain() },
     createdAt = link.createdAt,
     updatedAt = link.updatedAt,
+    description = link.description,
+    faviconUrl = link.faviconUrl,
+    repoOwner = link.repoOwner,
+    repoName = link.repoName,
+    stars = link.stars,
+    language = link.language,
+    topics = decodeTopics(link.topics),
+    pushedAt = link.pushedAt,
+    latestRelease = link.latestRelease,
+    readmeMarkdown = link.readmeMarkdown,
+    metadataUpdatedAt = link.metadataUpdatedAt,
 )
 
 fun TagEntity.toDomain(): Tag = Tag(id = id, name = name)

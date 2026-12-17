@@ -21,6 +21,7 @@
     <string name="home_clear_filters">Clear filters</string>
     <string name="home_add_link">Add link</string>
     <string name="home_toggle_favorite">Toggle favorite</string>
+    <string name="home_open_settings">Settings</string>
 
     <!-- Reading status -->
     <string name="status_unread">Unread</string>
@@ -66,4 +67,35 @@
     <string name="edit_delete">Delete link</string>
     <string name="edit_new_collection_title">New collection</string>
     <string name="edit_collection_name_hint">Collection name</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_github_section">GitHub</string>
+    <string name="settings_github_token_label">Personal access token (optional)</string>
+    <string name="settings_github_token_help">Used for GitHub API requests. Raises the rate limit and allows private repositories.</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Token saved</string>
+
+    <!-- Link details -->
+    <string name="detail_title">Link</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_edit">Edit link</string>
+    <string name="detail_refresh">Refresh metadata</string>
+    <string name="detail_open_link">Open link</string>
+    <string name="detail_not_found">Link not found.</string>
+    <string name="detail_section_description">Description</string>
+    <string name="detail_section_notes">Notes</string>
+    <string name="detail_section_tags">Tags</string>
+    <string name="detail_section_readme">README</string>
+    <string name="detail_section_status">Status</string>
+    <string name="detail_collection">Collection</string>
+    <string name="detail_metadata_pending">Metadata has not been fetched yet. Tap refresh to load details.</string>
+    <string name="detail_readme_pending">README will be cached here after the first refresh.</string>
+    <string name="detail_stars">Stars</string>
+    <string name="detail_language">Language</string>
+    <string name="detail_latest_release">Latest release</string>
+    <string name="detail_last_push">Last push</string>
+    <string name="detail_topics">Topics</string>
+    <string name="detail_favorite">Toggle favorite</string>
+    <string name="detail_refreshing">Refreshing metadata…</string>
 </resources>

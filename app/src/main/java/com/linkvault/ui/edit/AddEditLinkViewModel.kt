@@ -7,6 +7,7 @@ import com.linkvault.domain.model.LinkItem
 import com.linkvault.domain.model.ReadingStatus
 import com.linkvault.domain.model.ResourceType
 import com.linkvault.domain.model.Tag
+import com.linkvault.domain.enrichment.LinkEnrichmentScheduler
 import com.linkvault.domain.repository.CollectionRepository
 import com.linkvault.domain.repository.LinkRepository
 import com.linkvault.domain.repository.TagRepository
@@ -27,6 +28,7 @@ class AddEditLinkViewModel @Inject constructor(
     private val linkRepository: LinkRepository,
     private val collectionRepository: CollectionRepository,
     tagRepository: TagRepository,
+    private val enrichmentScheduler: LinkEnrichmentScheduler,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -187,7 +189,7 @@ class AddEditLinkViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
-            linkRepository.saveLink(
+            val savedId = linkRepository.saveLink(
                 LinkItem(
                     id = state.linkId,
                     url = normalized,
@@ -201,6 +203,7 @@ class AddEditLinkViewModel @Inject constructor(
                     tags = state.selectedTags.map { Tag(name = it) },
                 ),
             )
+            enrichmentScheduler.schedule(savedId)
             _uiState.update { it.copy(isSaving = false, saved = true) }
         }
     }

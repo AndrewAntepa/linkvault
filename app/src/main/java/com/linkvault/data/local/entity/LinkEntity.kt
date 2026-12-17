@@ -1,5 +1,6 @@
 package com.linkvault.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -29,4 +30,15 @@ data class LinkEntity(
     val collectionId: Long?,
     val createdAt: Long,
     val updatedAt: Long,
+    val description: String? = null,
+    val faviconUrl: String? = null,
+    val repoOwner: String? = null,
+    val repoName: String? = null,
+    val stars: Int? = null,
+    val language: String? = null,
+    @ColumnInfo(defaultValue = "") val topics: String = "",
+    val pushedAt: String? = null,
+    val latestRelease: String? = null,
+    val readmeMarkdown: String? = null,
+    val metadataUpdatedAt: Long? = null,
 )

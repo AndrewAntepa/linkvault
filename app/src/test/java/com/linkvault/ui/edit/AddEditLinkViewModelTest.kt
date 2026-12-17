@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.linkvault.domain.model.ReadingStatus
 import com.linkvault.domain.model.ResourceType
 import com.linkvault.ui.home.FakeCollectionRepository
+import com.linkvault.ui.home.FakeLinkEnrichmentScheduler
 import com.linkvault.ui.home.FakeLinkRepository
 import com.linkvault.ui.home.FakeTagRepository
 import kotlinx.coroutines.Dispatchers
@@ -40,9 +41,10 @@ class AddEditLinkViewModelTest {
         collections: FakeCollectionRepository = FakeCollectionRepository(),
         tags: FakeTagRepository = FakeTagRepository(),
         linkId: Long? = null,
+        scheduler: FakeLinkEnrichmentScheduler = FakeLinkEnrichmentScheduler(),
     ): AddEditLinkViewModel {
         val handle = if (linkId == null) SavedStateHandle() else SavedStateHandle(mapOf("linkId" to linkId))
-        return AddEditLinkViewModel(links, collections, tags, handle)
+        return AddEditLinkViewModel(links, collections, tags, scheduler, handle)
     }
 
     @Test
@@ -73,7 +75,8 @@ class AddEditLinkViewModelTest {
         val links = FakeLinkRepository()
         val collections = FakeCollectionRepository()
         val tags = FakeTagRepository()
-        val viewModel = createViewModel(links, collections, tags)
+        val scheduler = FakeLinkEnrichmentScheduler()
+        val viewModel = createViewModel(links, collections, tags, scheduler = scheduler)
 
         viewModel.onUrlChange("github.com/square/okhttp")
         viewModel.onTagInputChange("kotlin")
@@ -101,6 +104,7 @@ class AddEditLinkViewModelTest {
         assertEquals(collectionId, saved.collectionId)
         assertEquals(listOf("kotlin", "http"), saved.tags.map { it.name })
         assertTrue(viewModel.uiState.value.saved)
+        assertEquals(listOf(saved.id), scheduler.scheduled)
     }
 
     @Test
@@ -134,7 +138,7 @@ class AddEditLinkViewModelTest {
         val handle = SavedStateHandle(
             mapOf(AddEditLinkViewModel.ARG_SHARED_TEXT to "Worth reading: https://youtu.be/abc123."),
         )
-        val viewModel = AddEditLinkViewModel(links, FakeCollectionRepository(), FakeTagRepository(), handle)
+        val viewModel = AddEditLinkViewModel(links, FakeCollectionRepository(), FakeTagRepository(), FakeLinkEnrichmentScheduler(), handle)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value

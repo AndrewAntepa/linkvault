@@ -2,7 +2,8 @@ package com.linkvault.domain.model
 
 /**
  * Local search + filter rules for the link list. Pure Kotlin so it is unit-testable.
- * All active criteria are combined with AND; [query] matches title, url, domain, notes and tags.
+ * All active criteria are combined with AND; [query] matches title, url, domain, notes,
+ * description, cached README and tags.
  */
 data class LinkFilter(
     val query: String = "",
@@ -25,7 +26,15 @@ data class LinkFilter(
 
         val needle = query.trim()
         if (needle.isEmpty()) return true
-        return (sequenceOf(link.title, link.url, link.domain, link.notes) + link.tags.asSequence().map { it.name })
-            .any { it.contains(needle, ignoreCase = true) }
+        val haystacks = sequenceOf(
+            link.title,
+            link.url,
+            link.domain,
+            link.notes,
+            link.description.orEmpty(),
+            link.language.orEmpty(),
+            link.readmeMarkdown.orEmpty(),
+        ) + link.tags.asSequence().map { it.name }
+        return haystacks.any { it.contains(needle, ignoreCase = true) }
     }
 }

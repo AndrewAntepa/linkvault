@@ -4,6 +4,7 @@ import com.linkvault.data.local.entity.LinkEntity
 import com.linkvault.data.local.entity.LinkWithTags
 import com.linkvault.data.local.entity.TagEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -113,5 +114,32 @@ class BackupCodecTest {
         val error = runCatching { BackupCodec.decode("""{"version":99}""") }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
         assertTrue(error?.message.orEmpty().contains("version"))
+    }
+
+    @Test
+    fun `secrets are never exported and unknown secret fields are dropped on import`() {
+        val secret = "ghp_should_never_leak"
+        val backup = BackupDto(
+            version = BACKUP_VERSION,
+            exportedAt = 1234L,
+            links = listOf(BackupCodec.linkToDto(fullLinkRow())),
+        )
+        val exported = BackupCodec.encode(backup)
+        assertFalse(exported.contains("ghp"))
+        assertFalse(exported.contains("githubToken", ignoreCase = true))
+        assertFalse(exported.contains("token", ignoreCase = true))
+
+        val decoded = BackupCodec.decode(
+            """
+            {
+              "version": 1,
+              "githubToken": "$secret",
+              "token": "$secret",
+              "links": [{"url": "https://example.com", "githubToken": "$secret"}]
+            }
+            """.trimIndent(),
+        )
+        assertEquals(1, decoded.links.size)
+        assertFalse(BackupCodec.encode(decoded).contains(secret))
     }
 }

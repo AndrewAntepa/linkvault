@@ -1,0 +1,112 @@
+package com.linkvault.data.network
+
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class UrlSecurityTest {
+
+    @Test
+    fun `allows only http and https schemes`() {
+        assertTrue(UrlSecurity.isAllowedScheme("http"))
+        assertTrue(UrlSecurity.isAllowedScheme("https"))
+        assertTrue(UrlSecurity.isAllowedScheme("HTTPS"))
+        assertFalse(UrlSecurity.isAllowedScheme("file"))
+        assertFalse(UrlSecurity.isAllowedScheme("ftp"))
+        assertFalse(UrlSecurity.isAllowedScheme("javascript"))
+        assertFalse(UrlSecurity.isAllowedScheme("content"))
+    }
+
+    @Test
+    fun `blocks local single-label and private hostnames`() {
+        val blocked = listOf(
+            "localhost",
+            "LOCALHOST",
+            "api.localhost",
+            "printer.local",
+            "service.internal",
+            "router",
+            "intranet",
+            "foo.localdomain",
+            "device.home.arpa",
+        )
+        blocked.forEach { host ->
+            assertTrue("expected $host to be blocked", UrlSecurity.isBlockedHostname(host))
+        }
+    }
+
+    @Test
+    fun `allows public hostnames and public IP literals`() {
+        val allowed = listOf("github.com", "api.github.com", "example.org", "8.8.8.8", "2001:4860:4860::8888")
+        allowed.forEach { host ->
+            assertFalse("expected $host to be allowed", UrlSecurity.isBlockedHostname(host))
+        }
+    }
+
+    @Test
+    fun `blocks loopback private link-local and reserved addresses`() {
+        val blocked = listOf(
+            "127.0.0.1",
+            "127.255.255.254",
+            "10.0.0.1",
+            "172.16.0.1",
+            "172.31.255.255",
+            "192.168.1.10",
+            "169.254.169.254",
+            "100.64.0.1",
+            "100.127.255.254",
+            "0.0.0.0",
+            "192.0.0.1",
+            "192.0.2.1",
+            "198.18.0.1",
+            "198.51.100.1",
+            "203.0.113.1",
+            "224.0.0.1",
+            "240.0.0.1",
+            "255.255.255.255",
+            "::1",
+            "::",
+            "fc00::1",
+            "fd12:3456:789a::1",
+            "fe80::1",
+            "ff02::1",
+            "::ffff:127.0.0.1",
+            "::ffff:192.168.1.1",
+            "2002:7f00:1::1",
+            "64:ff9b::a00:1",
+        )
+        blocked.forEach { literal ->
+            val address = UrlSecurity.parseLiteralAddress(literal)
+            assertNotNull("expected $literal to parse", address)
+            assertTrue("expected $literal to be blocked", UrlSecurity.isBlockedAddress(address!!))
+        }
+    }
+
+    @Test
+    fun `allows public IPv4 and IPv6 addresses`() {
+        val allowed = listOf(
+            "8.8.8.8",
+            "1.1.1.1",
+            "93.184.216.34",
+            "2606:4700:4700::1111",
+            "2001:4860:4860::8888",
+        )
+        allowed.forEach { literal ->
+            val address = UrlSecurity.parseLiteralAddress(literal)
+            assertNotNull("expected $literal to parse", address)
+            assertFalse("expected $literal to be allowed", UrlSecurity.isBlockedAddress(address!!))
+        }
+    }
+
+    @Test
+    fun `recognizes private literal hosts in parsed URLs`() {
+        val url = "http://169.254.169.254/latest/meta-data".toHttpUrl()
+        val literal = UrlSecurity.parseLiteralAddress(url.host)
+
+        assertEquals("169.254.169.254", literal?.hostAddress)
+        assertTrue(UrlSecurity.isBlockedAddress(literal!!))
+    }
+}

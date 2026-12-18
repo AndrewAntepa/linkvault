@@ -32,6 +32,27 @@
 - **Резервное копирование**
   - Экспорт всех ссылок, тегов и коллекций в JSON через Android Storage Access Framework.
   - Импорт JSON с подтверждением замены текущих данных.
+  - Секреты (GitHub token) в резервную копию не попадают.
+
+## Безопасность
+
+- **GitHub token**
+  - Хранится только в зашифрованном виде: AES-256-GCM, ключ в `AndroidKeyStore` (non-exportable).
+  - Шифртекст лежит в DataStore (`github_token_encrypted`); ключ не покидает устройство.
+  - Старый открытый ключ `github_token` автоматически мигрирует в зашифрованный вид и удаляется.
+  - При повреждении шифртекста или недоступности ключа токен считается пустым, приложение не падает.
+  - Не входит в JSON-бэкап и не восстанавливается из него; неизвестные поля с секретами при импорте игнорируются.
+  - Исключён из системного облачного бэкапа и переноса на другое устройство (`backup_rules.xml`, `data_extraction_rules.xml`).
+
+- **Сетевые запросы** (`data/network`)
+  - Разрешены только схемы `http` и `https`; `file`, `ftp`, `javascript`, `content` и др. отклоняются.
+  - Блокируются `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.localdomain`, `*.home.arpa` и однословные имена хостов.
+  - Блокируются loopback, приватные, link-local, CGNAT, multicast и зарезервированные адреса IPv4/IPv6 (включая `fc00::/7`, `fe80::/10`, IPv4-mapped, 6to4 и NAT64).
+  - Проверяется DNS-резолвинг: если любой из адресов хоста запрещён, запрос отклоняется.
+  - Редиректы обрабатываются вручную (максимум 10); каждый новый адрес повторно валидируется до подключения.
+  - При кросс-доменном редиректе заголовки `Authorization` и `Cookie` удаляются.
+  - Размер ответа ограничен 1 МиБ: при превышении чтение прерывается с `IOException`.
+  - В манифесте отключён cleartext-трафик (`android:usesCleartextTraffic="false"`), поэтому на Android фактически используются только HTTPS-запросы; HTTP-ссылки всё равно можно сохранять.
 
 ## Технологии
 
@@ -39,7 +60,7 @@
 - **UI:** Jetpack Compose, Material 3, Navigation Compose
 - **Архитектура:** Clean Architecture + MVVM (UDF / StateFlow)
 - **Локальная БД:** Room + KSP
-- **Настройки:** Jetpack DataStore Preferences
+- **Настройки:** Jetpack DataStore Preferences + Android Keystore
 - **DI:** Hilt
 - **Сеть и парсинг:** OkHttp, Kotlinx Serialization, Jsoup
 - **Фоновая работа:** WorkManager + Hilt Worker
@@ -116,9 +137,37 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest
 ```
 
-В проекте **130 unit-тестов**: парсеры GitHub API и HTML на MockWebServer, извлечение и перевод README-выжимки, use-case обогащения, трекер обновлений, JSON-бэкап, фильтры и ViewModel'и.
+В проекте **149 unit-тестов**: парсеры GitHub API и HTML на MockWebServer, извлечение и перевод README-выжимки, use-case обогащения, трекер обновлений, JSON-бэкап, фильтры и ViewModel'и, а также защита сети (SSRF, редиректы, лимит ответа) и шифрованное хранение токена.
 
-CI workflow `.github/workflows/ci.yml` запускает тесты и сборку debug APK на каждый push в `main` и pull request.
+CI workflow `.github/workflows/ci.yml` запускает тесты, debug- и release-сборку (R8, без подписи) на каждый push в `main` и pull request.
+
+## Release-сборка, R8 и подпись
+
+- В `release` включены `isMinifyEnabled = true` и `isShrinkResources = true` (R8 + оптимизированные правила `proguard-android-optimize.txt`).
+- Правила обфускации в `app/proguard-rules.pro` сохраняют необходимое для kotlinx.serialization, Hilt, Room, WorkManager, OkHttp и Jsoup; `mapping.txt` сохраняется в `app/build/outputs/mapping/release/mapping.txt`.
+- Подпись настраивается через `keystore.properties` в корне проекта (файл в `.gitignore`, пример — `keystore.properties.example`):
+
+```properties
+storeFile=/path/to/linkvault-release.jks
+storePassword=...
+keyAlias=linkvault
+keyPassword=...
+```
+
+Создать ключ:
+
+```bash
+keytool -genkeypair -v -keystore linkvault-release.jks -alias linkvault \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Собрать подписанный release APK:
+
+```powershell
+.\gradlew.bat assembleRelease
+```
+
+Результат: `app/build/outputs/apk/release/app-release.apk`. Без `keystore.properties` собирается неподписанный `app-release-unsigned.apk` (удобно для проверки R8 в CI). Никогда не коммитьте `*.jks`, `*.keystore` и `keystore.properties`.
 
 ## Настройки и сеть
 

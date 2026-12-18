@@ -1,5 +1,6 @@
 package com.linkvault.di
 
+import com.linkvault.data.network.SafeHttp
 import com.linkvault.data.remote.GitHubApi
 import com.linkvault.data.remote.GitHubApiClient
 import com.linkvault.data.summary.MyMemoryTextTranslator
@@ -19,12 +20,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(): OkHttpClient = SafeHttp.newClientBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(30, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .followSslRedirects(true)
         .build()
 
     @Provides

@@ -86,6 +86,82 @@ class UrlSecurityTest {
     }
 
     @Test
+    fun `blocks documentation and other special-purpose IPv6 ranges`() {
+        val blocked = listOf(
+            "::",
+            "::1",
+            "::8.8.8.8",
+            "0:0:0:0:0:0:0:1",
+            "fe80::1",
+            "fe80:0:0:0:0:0:0:1",
+            "fe80::1%wlan0",
+            "fc00::1",
+            "fd00::1",
+            "FDFF:FFFF:FFFF:FFFF:FFFF:FFFF:FFFF:FFFF",
+            "ff02::1",
+            "ff00::1",
+            "fec0::1",
+            "2001:db8::1",
+            "2001:0DB8:0000:0000:0000:0000:0000:0001",
+            "2001::1",
+            "2001:1::1",
+            "2001:2::1",
+            "2001:10::1",
+            "2001:20::1",
+            "2002::1",
+            "2002:c000:0201::1",
+            "3fff::1",
+            "3fff:0fff:ffff:ffff:ffff:ffff:ffff:ffff",
+            "5f00::1",
+            "100::1",
+            "100:0:0:1::1",
+            "64:ff9b:1::1",
+            "::ffff:0:127.0.0.1",
+            "::ffff:0:10.0.0.1",
+        )
+        blocked.forEach { literal ->
+            val address = UrlSecurity.parseLiteralAddress(literal)
+            assertNotNull("expected $literal to parse", address)
+            assertTrue("expected $literal to be blocked", UrlSecurity.isBlockedAddress(address!!))
+        }
+    }
+
+    @Test
+    fun `blocks IPv4-mapped IPv6 addresses with private IPv4 in any notation`() {
+        val blocked = listOf(
+            "::ffff:127.0.0.1",
+            "::ffff:10.0.0.1",
+            "::ffff:172.16.0.1",
+            "::ffff:192.168.1.1",
+            "::ffff:169.254.169.254",
+            "::FFFF:7F00:1",
+            "0:0:0:0:0:ffff:a00:1",
+            "0000:0000:0000:0000:0000:ffff:c0a8:0101",
+        )
+        blocked.forEach { literal ->
+            val address = UrlSecurity.parseLiteralAddress(literal)
+            assertNotNull("expected $literal to parse", address)
+            assertTrue("expected $literal to be blocked", UrlSecurity.isBlockedAddress(address!!))
+        }
+    }
+
+    @Test
+    fun `allows public IPv4-mapped and NAT64 addresses`() {
+        val allowed = listOf(
+            "::ffff:8.8.8.8",
+            "64:ff9b::8.8.8.8",
+            "2620:4f:8000::1",
+            "2620:4f:8000:ffff:ffff:ffff:ffff:ffff",
+            "3fff:1000::1",
+        )
+        allowed.forEach { literal ->
+            val address = UrlSecurity.parseLiteralAddress(literal)
+            assertNotNull("expected $literal to parse", address)
+            assertFalse("expected $literal to be allowed", UrlSecurity.isBlockedAddress(address!!))
+        }
+    }
+
+    @Test
     fun `allows public IPv4 and IPv6 addresses`() {
         val allowed = listOf(
             "8.8.8.8",
@@ -93,6 +169,8 @@ class UrlSecurityTest {
             "93.184.216.34",
             "2606:4700:4700::1111",
             "2001:4860:4860::8888",
+            "2a00:1450:4001:81b::200e",
+            "2c0f:fb50:4003::1",
         )
         allowed.forEach { literal ->
             val address = UrlSecurity.parseLiteralAddress(literal)

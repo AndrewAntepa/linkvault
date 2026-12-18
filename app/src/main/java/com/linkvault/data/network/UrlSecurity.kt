@@ -124,23 +124,98 @@ object UrlSecurity {
     }
 
     private fun isBlockedIpv6(bytes: ByteArray): Boolean {
-        val b0 = bytes[0].toInt() and 0xFF
-        val b1 = bytes[1].toInt() and 0xFF
-        val b2 = bytes[2].toInt() and 0xFF
-        val b3 = bytes[3].toInt() and 0xFF
-        return when {
-            b0 and 0xFE == 0xFC -> true                       // fc00::/7 unique local
-            isIpv4Mapped(bytes) -> isBlockedIpv4(bytes.copyOfRange(12, 16))
-            bytes.copyOfRange(0, 12).all { it == 0.toByte() } -> isBlockedIpv4(bytes.copyOfRange(12, 16))
-            b0 == 0x20 && b1 == 0x02 -> isBlockedIpv4(bytes.copyOfRange(2, 6)) // 6to4 2002::/16
-            b0 == 0x00 && b1 == 0x64 && b2 == 0xFF && b3 == 0x9B ->
-                isBlockedIpv4(bytes.copyOfRange(12, 16))      // NAT64 64:ff9b::/96
-            else -> false
-        }
+        // IPv4-mapped addresses (::ffff:0:0/96) are routed as plain IPv4, so
+        // apply the IPv4 rules to the embedded address to prevent bypassing
+        // the IPv4 filter through an IPv6 literal.
+        if (isIpv4Mapped(bytes)) return isBlockedIpv4(bytes.copyOfRange(12, 16))
+
+        // NAT64 well-known prefix (64:ff9b::/96) embeds an IPv4 address in the
+        // last 32 bits. Validate the embedded address with the IPv4 rules.
+        if (isNat64WellKnown(bytes)) return isBlockedIpv4(bytes.copyOfRange(12, 16))
+
+        // Deprecated IPv4-translated prefix (::ffff:0:0:0/96) is special-purpose
+        // and has no legitimate public use.
+        if (isIpv4Translated(bytes)) return true
+
+        return BLOCKED_IPV6_RANGES.any { it.contains(bytes) }
     }
 
     private fun isIpv4Mapped(bytes: ByteArray): Boolean =
         (0 until 10).all { bytes[it] == 0.toByte() } &&
             bytes[10] == 0xFF.toByte() &&
             bytes[11] == 0xFF.toByte()
+
+    private fun isIpv4Translated(bytes: ByteArray): Boolean =
+        (0 until 8).all { bytes[it] == 0.toByte() } &&
+            bytes[8] == 0xFF.toByte() &&
+            bytes[9] == 0xFF.toByte() &&
+            bytes[10] == 0.toByte() &&
+            bytes[11] == 0.toByte()
+
+    private fun isNat64WellKnown(bytes: ByteArray): Boolean =
+        bytes[0] == 0x00.toByte() &&
+            bytes[1] == 0x64.toByte() &&
+            bytes[2] == 0xFF.toByte() &&
+            bytes[3] == 0x9B.toByte() &&
+            (4 until 12).all { bytes[it] == 0.toByte() }
+
+    private class Ipv6Range(network: ByteArray, private val prefixBits: Int) {
+        private val network: ByteArray = network.copyOf()
+
+        fun contains(address: ByteArray): Boolean {
+            if (address.size != 16) return true
+            val fullBytes = prefixBits / 8
+            for (index in 0 until fullBytes) {
+                if (address[index] != network[index]) return false
+            }
+            val remainingBits = prefixBits % 8
+            if (remainingBits == 0) return true
+            val mask = (0xFF shl (8 - remainingBits)) and 0xFF
+            val actual = address[fullBytes].toInt() and mask
+            val expected = network[fullBytes].toInt() and mask
+            return actual == expected
+        }
+    }
+
+    private fun hextets(vararg values: Int): ByteArray {
+        val bytes = ByteArray(16)
+        for (index in 0 until 8) {
+            val value = values.getOrElse(index) { 0 }
+            bytes[index * 2] = (value ushr 8).toByte()
+            bytes[index * 2 + 1] = value.toByte()
+        }
+        return bytes
+    }
+
+    // Special-purpose, reserved and non-public IPv6 ranges from the IANA
+    // IPv6 Special-Purpose Address Registry plus deprecated ranges.
+    private val BLOCKED_IPV6_RANGES = listOf(
+        // ::/96 - unspecified, loopback (::1) and deprecated IPv4-compatible.
+        Ipv6Range(hextets(0, 0, 0, 0, 0, 0), 96),
+        // 64:ff9b:1::/48 - local-use IPv4/IPv6 translation.
+        Ipv6Range(hextets(0x0064, 0xFF9B, 0x0001), 48),
+        // 100::/64 - discard-only address block.
+        Ipv6Range(hextets(0x0100), 64),
+        // 100:0:0:1::/64 - dummy IPv6 prefix.
+        Ipv6Range(hextets(0x0100, 0x0000, 0x0000, 0x0001), 64),
+        // 2001::/23 - IETF protocol assignments (Teredo, benchmarking,
+        // AMT, AS112, ORCHIDv2, DETs, etc.).
+        Ipv6Range(hextets(0x2001), 23),
+        // 2001:db8::/32 - documentation.
+        Ipv6Range(hextets(0x2001, 0x0DB8), 32),
+        // 2002::/16 - 6to4 (deprecated; can embed arbitrary IPv4).
+        Ipv6Range(hextets(0x2002), 16),
+        // 3fff::/20 - documentation (RFC 9637).
+        Ipv6Range(hextets(0x3FFF), 20),
+        // 5f00::/16 - Segment Routing (SRv6) SIDs, not globally reachable.
+        Ipv6Range(hextets(0x5F00), 16),
+        // fc00::/7 - unique local addresses.
+        Ipv6Range(hextets(0xFC00), 7),
+        // fe80::/10 - link-local unicast.
+        Ipv6Range(hextets(0xFE80), 10),
+        // fec0::/10 - deprecated site-local.
+        Ipv6Range(hextets(0xFEC0), 10),
+        // ff00::/8 - multicast.
+        Ipv6Range(hextets(0xFF00), 8),
+    )
 }

@@ -19,6 +19,7 @@ jsoup = "1.21.2"
 junit = "4.13.2"
 mockk = "1.14.6"
 robolectric = "4.16.1"
+robolectricAndroidAll = "14-robolectric-10818077-i7"
 androidxTestCore = "1.7.0"
 
 [libraries]
@@ -59,6 +60,7 @@ jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+robolectric-android-all-instrumented = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectricAndroidAll" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 
 [plugins]

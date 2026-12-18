@@ -97,6 +97,11 @@ kotlin {
     }
 }
 
+val robolectricAndroidAll by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
@@ -137,4 +142,18 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+
+    robolectricAndroidAll(libs.robolectric.android.all.instrumented)
+}
+
+tasks.withType<Test>().configureEach {
+    // Robolectric normally downloads android-all-instrumented over HTTP on
+    // first use. Resolve it through Gradle instead and point Robolectric at
+    // the cached jar so unit tests run offline and reliably on CI.
+    val offlineDir = robolectricAndroidAll.elements.map { it.first().asFile.parentFile }
+    inputs.files(robolectricAndroidAll)
+    doFirst {
+        systemProperty("robolectric.offline", "true")
+        systemProperty("robolectric.dependency.dir", offlineDir.get().absolutePath)
+    }
 }

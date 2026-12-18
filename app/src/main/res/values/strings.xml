@@ -78,13 +78,13 @@
     <string name="settings_title">Settings</string>
     <string name="settings_github_section">GitHub</string>
     <string name="settings_github_token_label">Personal access token (optional)</string>
-    <string name="settings_github_token_help">Used for GitHub API requests. Raises the rate limit and allows private repositories.</string>
+    <string name="settings_github_token_help">Used for GitHub API requests. Stored encrypted with Android Keystore and never included in backups.</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Token saved</string>
     <string name="settings_notifications_label">Notify about repository updates</string>
     <string name="settings_notifications_help">Local notification when background checks find new releases or pushes.</string>
     <string name="settings_backup_section">Backup</string>
-    <string name="settings_backup_help">Export all links, tags and collections to a JSON file, or restore a backup. Importing replaces current data.</string>
+    <string name="settings_backup_help">Export links, tags and collections to a JSON file, or restore a backup. Secrets such as the GitHub token are not included. Importing replaces current data.</string>
     <string name="settings_export">Export JSON</string>
     <string name="settings_import">Import JSON</string>
     <string name="settings_import_confirm_title">Replace current data?</string>

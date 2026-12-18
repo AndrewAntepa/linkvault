@@ -20,7 +20,7 @@ import com.linkvault.data.local.entity.TagEntity
         CollectionEntity::class,
     ],
     version = 4,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class LinkVaultDatabase : RoomDatabase() {
 

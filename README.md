@@ -39,7 +39,7 @@
 - **GitHub token**
   - Хранится только в зашифрованном виде: AES-256-GCM, ключ в `AndroidKeyStore` (non-exportable).
   - Шифртекст лежит в DataStore (`github_token_encrypted`); ключ не покидает устройство.
-  - Старый открытый ключ `github_token` автоматически мигрирует в зашифрованный вид и удаляется.
+  - Старый открытый ключ `github_token` автоматически мигрирует в зашифрованный вид; открытый ключ удаляется только после успешного сохранения шифртекста (при ошибке шифрования токен остаётся в DataStore и миграция повторяется позже).
   - При повреждении шифртекста или недоступности ключа токен считается пустым, приложение не падает.
   - Не входит в JSON-бэкап и не восстанавливается из него; неизвестные поля с секретами при импорте игнорируются.
   - Исключён из системного облачного бэкапа и переноса на другое устройство (`backup_rules.xml`, `data_extraction_rules.xml`).
@@ -47,7 +47,7 @@
 - **Сетевые запросы** (`data/network`)
   - Разрешены только схемы `http` и `https`; `file`, `ftp`, `javascript`, `content` и др. отклоняются.
   - Блокируются `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.localdomain`, `*.home.arpa` и однословные имена хостов.
-  - Блокируются loopback, приватные, link-local, CGNAT, multicast и зарезервированные адреса IPv4/IPv6 (включая `fc00::/7`, `fe80::/10`, IPv4-mapped, 6to4 и NAT64).
+  - Блокируются loopback, приватные, link-local, CGNAT, multicast и зарезервированные адреса IPv4/IPv6. Для IPv6 дополнительно блокируются специальные диапазоны IANA: `::/96`, `64:ff9b:1::/48`, `100::/64`, `100:0:0:1::/64`, `2001::/23`, `2001:db8::/32`, `2002::/16`, `3fff::/20`, `5f00::/16`, `fc00::/7`, `fe80::/10`, `fec0::/10`, `ff00::/8`; IPv4-mapped (`::ffff:0:0/96`) и NAT64 (`64:ff9b::/96`) проверяются по встроенному IPv4-адресу.
   - Проверяется DNS-резолвинг: если любой из адресов хоста запрещён, запрос отклоняется.
   - Редиректы обрабатываются вручную (максимум 10); каждый новый адрес повторно валидируется до подключения.
   - При кросс-доменном редиректе заголовки `Authorization` и `Cookie` удаляются.
@@ -64,7 +64,7 @@
 - **DI:** Hilt
 - **Сеть и парсинг:** OkHttp, Kotlinx Serialization, Jsoup
 - **Фоновая работа:** WorkManager + Hilt Worker
-- **Тесты:** JUnit 4, kotlinx-coroutines-test, MockK, MockWebServer
+- **Тесты:** JUnit 4, kotlinx-coroutines-test, MockK, MockWebServer, Robolectric, Room `MigrationTestHelper`
 - **CI:** GitHub Actions
 
 ## Архитектура
@@ -137,7 +137,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest
 ```
 
-В проекте **149 unit-тестов**: парсеры GitHub API и HTML на MockWebServer, извлечение и перевод README-выжимки, use-case обогащения, трекер обновлений, JSON-бэкап, фильтры и ViewModel'и, а также защита сети (SSRF, редиректы, лимит ответа) и шифрованное хранение токена.
+В проекте **160 unit-тестов**: парсеры GitHub API и HTML на MockWebServer, извлечение и перевод README-выжимки, use-case обогащения, трекер обновлений, JSON-бэкап, фильтры и ViewModel'и, защита сети (SSRF, IPv6-диапазоны, редиректы, лимит ответа), шифрованное хранение токена и миграции Room.
+
+## Локальная БД и миграции
+
+- Room настроен с `exportSchema = true`; KSP сохраняет JSON-схемы в `app/schemas/com.linkvault.data.local.LinkVaultDatabase/` (`1.json`–`4.json`).
+- Миграции `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4` зарегистрированы в `DatabaseModule`; `fallbackToDestructiveMigration()` не используется.
+- `LinkVaultDatabaseMigrationTest` (Robolectric + `MigrationTestHelper`) проверяет переходы `1→2`, `2→3`, `3→4` и `1→4`, включая сохранность ссылок, тегов, коллекций и связей, а также значения новых колонок по умолчанию.
+- Для JVM-тестов схемы добавляются в assets только debug-варианта; release APK их не содержит.
 
 CI workflow `.github/workflows/ci.yml` запускает тесты, debug- и release-сборку (R8, без подписи) на каждый push в `main` и pull request.
 
